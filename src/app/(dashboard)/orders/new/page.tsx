@@ -12,7 +12,7 @@ export default async function NewOrderPage({
 }) {
   const { customerId, repeatFrom } = await searchParams;
   const { shop, userId } = await getActiveShop();
-  if (!shop || !userId) return null;
+  if (!shop) return null;
 
   const supabase = await createClient();
   const { data: customers } = await supabase
@@ -73,7 +73,7 @@ export default async function NewOrderPage({
   return (
     <NewOrderClient
       shopId={shop.id}
-      userId={userId}
+      userId={userId ?? ""}
       currency={shop.currency}
       customers={(customers ?? []) as Customer[]}
       initialCustomerId={customerId}

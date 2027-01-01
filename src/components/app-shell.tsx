@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { QuickOrderModal } from "@/components/quick-order-modal";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -29,14 +30,16 @@ const NAV_ITEMS = [
 
 interface AppShellProps {
   children: React.ReactNode;
+  shopId?: string;
   shopName: string;
   userEmail: string;
 }
 
-export function AppShell({ children, shopName, userEmail }: AppShellProps) {
+export function AppShell({ children, shopId = "", shopName, userEmail }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [quickOrderOpen, setQuickOrderOpen] = React.useState(false);
 
   async function handleLogout() {
     const supabase = createClient();
@@ -66,12 +69,14 @@ export function AppShell({ children, shopName, userEmail }: AppShellProps) {
         </div>
 
         <div className="px-3 pt-4">
-          <Link href="/orders/new" className="block">
-            <Button className="w-full justify-center gap-2">
-              <Plus className="h-4 w-4" />
-              New Order
-            </Button>
-          </Link>
+          <Button
+            className="w-full justify-center gap-2"
+            onClick={() => setQuickOrderOpen(true)}
+            disabled={!shopId}
+          >
+            <Plus className="h-4 w-4" />
+            New Order
+          </Button>
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-4">
@@ -203,12 +208,15 @@ export function AppShell({ children, shopName, userEmail }: AppShellProps) {
             <Menu className="h-5 w-5" />
           </Button>
           <span className="text-sm font-semibold">{shopName}</span>
-          <Link href="/orders/new">
-            <Button size="sm" className="gap-1">
-              <Plus className="h-3.5 w-3.5" />
-              Order
-            </Button>
-          </Link>
+          <Button
+            size="sm"
+            className="gap-1"
+            onClick={() => setQuickOrderOpen(true)}
+            disabled={!shopId}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Order
+          </Button>
         </header>
 
         <main className="flex-1 p-4 pb-20 md:p-6 md:pb-8">{children}</main>
@@ -233,6 +241,12 @@ export function AppShell({ children, shopName, userEmail }: AppShellProps) {
           })}
         </nav>
       </div>
+
+      <QuickOrderModal
+        open={quickOrderOpen}
+        onClose={() => setQuickOrderOpen(false)}
+        shopId={shopId}
+      />
     </div>
   );
 }

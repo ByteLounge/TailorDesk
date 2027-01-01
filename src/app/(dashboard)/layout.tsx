@@ -9,7 +9,11 @@ export default async function DashboardLayout({
   const { shop } = await getActiveShop();
 
   return (
-    <AppShell shopName={shop?.name ?? "My Tailor Shop"} userEmail="Shop Owner">
+    <AppShell
+      shopId={shop?.id ?? ""}
+      shopName={shop?.name ?? "My Tailor Shop"}
+      userEmail="Shop Owner"
+    >
       {!shop ? (
         <div className="mx-auto max-w-lg rounded-lg border bg-card p-6 text-center shadow-sm">
           <h2 className="text-lg font-semibold">Shop setup required</h2>
