@@ -7,44 +7,21 @@ export async function getActiveShop(): Promise<{
   userEmail: string | null;
 }> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
-  if (!user) {
-    return { shop: null, userId: null, userEmail: null };
-  }
-
-  // First try shop owned by user
-  const { data: ownedShops } = await supabase
+  const { data: shops } = await supabase
     .from("shops")
     .select("*")
-    .eq("owner_id", user.id)
+    .order("created_at", { ascending: true })
     .limit(1);
 
-  if (ownedShops && ownedShops.length > 0) {
+  if (shops && shops.length > 0) {
+    const shop = shops[0] as Shop;
     return {
-      shop: ownedShops[0] as Shop,
-      userId: user.id,
-      userEmail: user.email ?? null,
+      shop,
+      userId: shop.owner_id ?? null,
+      userEmail: "Shop Owner",
     };
   }
 
-  // Otherwise check shop_members
-  const { data: memberships } = await supabase
-    .from("shop_members")
-    .select("shop:shops(*)")
-    .eq("user_id", user.id)
-    .limit(1);
-
-  const memberShop = (memberships?.[0] as unknown as { shop?: Shop })?.shop;
-  if (memberShop) {
-    return {
-      shop: memberShop,
-      userId: user.id,
-      userEmail: user.email ?? null,
-    };
-  }
-
-  return { shop: null, userId: user.id, userEmail: user.email ?? null };
+  return { shop: null, userId: null, userEmail: "Shop Owner" };
 }
